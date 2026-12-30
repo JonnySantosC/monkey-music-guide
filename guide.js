@@ -1,34 +1,36 @@
-// Moves through the steps. Who this is for is in the part of the address after
-// "#", which a browser never sends anywhere: this page itself knows nobody.
+// Moves through the steps of a guide. Which guide it is comes from the page:
+//   name         where it keeps its place, apart from the other guide
+//   size         of the drawings
+//   title, chapters, help, notice   its words, in the visitor's language
+//   link(id)     where a chapter's real button leads, if anywhere
+//   state(id)    a line under that button
+//   press(id)    takes over that button when it answers true
+//   shown()      after each step is drawn
 "use strict";
-{
-  const STORE = "https://apps.apple.com/app/id1470499037";
-  const $ = (id) => document.getElementById(id);
 
-  /* ---------- The visitor ---------- */
+const $ = (id) => document.getElementById(id);
 
-  const q = new URLSearchParams(location.hash.slice(1));
-  const host = q.get("h") || "", token = q.get("t") || "", share = q.get("s") || "";
-  // Only a computer inside Tailscale, only a well-formed invitation: a made-up link leads nowhere.
-  const personal = /^[a-z0-9-]+(\.[a-z0-9-]+)*\.ts\.net(:\d{2,5})?$/.test(host) && /^[A-Za-z0-9_-]{20,60}$/.test(token);
-  const join = personal ? `https://${host}/join/${token}` : "";
-  const invitation = personal && /^[A-Za-z0-9/_?=&%.-]{5,200}$/.test(share) ? `https://login.tailscale.com/${share}` : "";
+function button(html, onclick, on) {
+  const el = document.createElement("button");
+  el.type = "button";
+  el.innerHTML = html;
+  el.onclick = onclick;
+  if (on) el.setAttribute("aria-current", "step");
+  return el;
+}
 
-  const agent = navigator.userAgent;
-  const version = Number(/Version\/(\d+)/.exec(agent)?.[1] ?? 0);
-  const iPad = /iPad/.test(agent) || (/Macintosh/.test(agent) && navigator.maxTouchPoints > 1);
-  const iPhone = /iPhone|iPod/.test(agent);
-  // An app's own little browser has no way to put anything on the Home Screen.
-  const inside = iPhone && !version;
-  let kind = iPad ? "ipad" : version && version < 26 ? "share" : version === 26 ? "dots" : "menu";
-  if (!iPhone && !iPad) kind = "menu";
+function startGuide(guide) {
+  const [WIDE, HIGH] = guide.size;
 
   const keep = {
-    get: (k) => { try { return sessionStorage.getItem(k); } catch { return null; } },
-    set: (k, v) => { try { sessionStorage.setItem(k, v); } catch { /* private mode */ } },
+    get: (k) => { try { return sessionStorage.getItem(guide.name + k); } catch { return null; } },
+    set: (k, v) => { try { sessionStorage.setItem(guide.name + k, v); } catch { /* private mode */ } },
   };
-  let es = (keep.get("lang") || q.get("l") || navigator.language).startsWith("es");
+  let es = (keep.get("lang") || guide.lang || navigator.language).startsWith("es");
   const L = (en, spanish) => (es ? spanish : en);
+
+  // A share of the drawing, for what lies on top of it.
+  const part = (n, of) => `${(n / of) * 100}%`;
 
   /* ---------- Where they are ---------- */
 
@@ -37,8 +39,6 @@
   /** Chapters whose real button has been pressed. */
   const pressed = new Set((keep.get("pressed") || "").split(",").filter(Boolean));
   let watching = 0;
-  /** "Continue" was pressed before the computer could be reached. */
-  let asked = false;
   const calm = matchMedia("(prefers-reduced-motion: reduce)");
 
   const now = () => chapters[chapter].scenes[scene];
@@ -46,34 +46,21 @@
   const isLast = () => chapter === chapters.length - 1 && scene === chapters[chapter].scenes.length - 1;
 
   function build() {
-    chapters = chaptersFor({ es, kind, mine: Boolean(q.get("m")), shared: Boolean(invitation) || !personal });
+    chapters = guide.chapters(es);
     chapter = Math.min(chapter, chapters.length - 1);
     scene = Math.min(scene, chapters[chapter].scenes.length - 1);
-  }
-
-  function button(html, onclick, on) {
-    const el = document.createElement("button");
-    el.type = "button";
-    el.innerHTML = html;
-    el.onclick = onclick;
-    if (on) el.setAttribute("aria-current", "step");
-    return el;
   }
 
   function words() {
     document.documentElement.lang = es ? "es" : "en";
     $("brand").textContent = "Monkey Music";
-    document.title = L("Monkey Music on your iPhone", "Monkey Music en tu iPhone");
+    document.title = guide.title(L);
     $("language").textContent = es ? "English" : "Español";
     $("help-open").textContent = L("Help", "Ayuda");
     $("back").textContent = L("Back", "Atrás");
-    const notice = $("notice");
-    notice.hidden = !(inside || !personal);
-    notice.textContent = inside
-      ? L("This window cannot install the app. Open this link in Safari.", "Esta ventana no puede instalar la app. Abre este enlace en Safari.")
-      : L("This is the practice version. To install for real, open the link you were sent.", "Esta es la versión de práctica. Para instalar de verdad, abre el enlace que te enviaron.");
-    if (inside) notice.append(button(L("Copy the link", "Copiar el enlace"), (e) => navigator.clipboard?.writeText(location.href).then(() => (e.target.textContent = "✓"), () => {})));
-    fillHelp();
+    const notice = guide.notice(L);
+    $("notice").hidden = !notice;
+    $("notice").replaceChildren(...(notice || []));
   }
 
   function show(enter = "fade") {
@@ -81,13 +68,12 @@
     keep.set("at", `${id}:${scene}`);
     $("title").innerHTML = at.title;
     $("note").innerHTML = at.note || "";
-    const other = $("other-safari");
-    if (other) other.onclick = () => { stop(); openChoice(); };
+    guide.shown?.();
 
     // The picture: the new one comes in over the old one.
     const screen = $("screen"), layer = document.createElement("div");
     layer.className = `layer ${calm.matches ? "" : enter}`;
-    layer.innerHTML = `<svg viewBox="0 0 300 390" role="img">${at.draw}</svg>`;
+    layer.innerHTML = `<svg viewBox="0 0 ${WIDE} ${HIGH}" role="img">${at.draw}</svg>`;
     layer.firstChild.setAttribute("aria-label", $("title").textContent);
     const old = [...screen.children];
     screen.append(layer);
@@ -99,10 +85,10 @@
       const [x, y, w, h, r] = at.spot;
       // By the edge, so that the words can still be read.
       const [fx, fy] = at.finger || [w > 120 ? 0.9 : 0.84, 0.86];
-      Object.assign(spot.style, { left: `${x / 3}%`, top: `${y / 3.9}%`, width: `${w / 3}%`, height: `${h / 3.9}%` });
-      spot.style.setProperty("--r", `${((r + 4) / 300) * 100}cqw`);
+      Object.assign(spot.style, { left: part(x, WIDE), top: part(y, HIGH), width: part(w, WIDE), height: part(h, HIGH) });
+      spot.style.setProperty("--r", `${((r + 4) / WIDE) * 100}cqw`);
       spot.setAttribute("aria-label", $("title").textContent);
-      Object.assign(finger.style, { left: `${(x + w * fx) / 3}%`, top: `${(y + h * fy) / 3.9}%` });
+      Object.assign(finger.style, { left: part(x + w * fx, WIDE), top: part(y + h * fy, HIGH) });
       finger.classList.remove("in");
       void finger.offsetWidth;
       finger.classList.add("in");
@@ -123,13 +109,14 @@
 
     // The button that does it for real.
     const link = $("act"), did = pressed.has(id);
-    const href = id === "tailscale" ? STORE : id === "accept" ? invitation : join;
+    const href = guide.link(id);
+    const state = at.end ? "" : guide.state?.(id, L);
     link.hidden = !href || Boolean(at.end);
-    link.textContent = did && id !== "add" ? L("I did it, next", "Ya lo hice, sigue") : act;
+    link.textContent = did ? L("I did it, next", "Ya lo hice, sigue") : act;
     if (href) link.href = href;
-    link.target = id === "add" ? "" : "_blank";
-    $("state").hidden = !(personal && id === "add") || Boolean(at.end);
-    $("state").textContent = L("Waiting for Tailscale. This page goes on by itself.", "Esperando a Tailscale. Esta página sigue sola.");
+    link.target = !href || href.startsWith("https:") ? "_blank" : "";
+    $("state").hidden = !state;
+    $("state").textContent = state || "";
     $("back").disabled = isFirst();
     $("next").textContent = isLast() ? L("Start again", "Otra vez") : L("Next", "Siguiente");
     $("watch").textContent = watching ? L("❚❚ Stop", "❚❚ Parar") : L("▶ Watch", "▶ Ver");
@@ -214,16 +201,7 @@
   $("act").onclick = (e) => {
     stop();
     const { id } = chapters[chapter];
-    if (id === "add") {
-      // Straight to a page that cannot open yet would only show an error. Asked
-      // a second time, it is opened all the same.
-      if (asked) return;
-      e.preventDefault();
-      asked = true;
-      return void knock().then(() => {
-        if (!through) $("state").textContent = L("Not connected yet. Open Tailscale and turn its switch on.", "Aún no hay conexión. Abre Tailscale y enciende su interruptor.");
-      });
-    }
+    if (guide.press?.(id)) return e.preventDefault();
     if (pressed.has(id)) {
       e.preventDefault();
       return go(chapter + 1, 0);
@@ -270,41 +248,15 @@
   $("help").children[2].onclick = () => $("help").close();
   $("help").onclick = (e) => { if (e.target === $("help")) $("help").close(); };
 
-  let answers = [];
-  function fillHelp() {
-    answers = [
-      [L("The page keeps waiting", "La página se queda esperando"), L("Open Tailscale and check that the switch at the top is on. Another VPN turns Tailscale off: only one can be on at a time.", "Abre Tailscale y revisa que el interruptor de arriba esté encendido. Otra VPN apaga Tailscale: solo puede haber una encendida.")],
-      [L("Tailscale is on, but it still waits", "Tailscale está encendido, pero sigue esperando"), L("Accept the invitation with the same account you use in Tailscale. If you used another one, open the invitation again and switch accounts. The computer with the music must be on too.", "Acepta la invitación con la misma cuenta que usas en Tailscale. Si usaste otra, abre de nuevo la invitación y cambia de cuenta. La computadora con la música también debe estar encendida.")],
-      [L("I do not see Add to Home Screen", "No veo Agregar a Inicio"), L("Use Safari. In the Share list, scroll down or tap View More.", "Usa Safari. En la lista de Compartir, baja o toca Ver más.")],
-      [L("The link no longer works", "El enlace ya no funciona"), L("Invitations run out, and each one is for one phone. Ask for a new one.", "Las invitaciones vencen, y cada una es para un solo teléfono. Pide otra.")],
-      [L("The icon opens, but nothing loads", "El ícono abre, pero no carga nada"), L("Tailscale is off. Turn it on and open the icon again. Downloaded songs play without it.", "Tailscale está apagado. Enciéndelo y abre el ícono otra vez. Las canciones descargadas suenan sin él.")],
-      [L("Is it private?", "¿Es privado?"), L("Yes. Your phone talks straight to the computer with the music, and only people who were invited can reach it. This page keeps nothing about you.", "Sí. Tu teléfono habla directamente con la computadora de la música, y solo llegan los invitados. Esta página no guarda nada sobre ti.")],
-    ];
-  }
   $("help-open").onclick = () => {
     stop();
-    sheet(L("Something not right?", "¿Algo no va bien?"), answers.map(([ask, answer]) => {
+    sheet(L("Something not right?", "¿Algo no va bien?"), guide.help(L).map(([ask, answer]) => {
       const one = document.createElement("details");
       one.name = "help";
       one.append(Object.assign(document.createElement("summary"), { textContent: ask }), Object.assign(document.createElement("p"), { textContent: answer }));
       return one;
     }));
   };
-  function openChoice() {
-    const kinds = [["menu", "≡", L("Three lines, left of the address", "Tres líneas, a la izquierda de la dirección")], ["dots", "⋯", L("Three dots, right of the address", "Tres puntos, a la derecha de la dirección")], ["share", "", L("A square with an arrow, bottom middle", "Un cuadro con una flecha, abajo en el centro")], ["ipad", "", L("A square with an arrow, top right (iPad)", "Un cuadro con una flecha, arriba a la derecha (iPad)")]];
-    sheet(L("What does your Safari show?", "¿Qué muestra tu Safari?"), kinds.map(([is, sign, text]) => {
-      const el = button(`<b>${sign || '<svg viewBox="-12 -14 24 26"><path d="M-3.5 -3H-7V9H7V-3H3.5M0 3V-10.5M-4 -6.5L0 -10.5L4 -6.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>'}</b><span>${text}</span>`, () => {
-        kind = is;
-        $("help").close();
-        build();
-        scene = 0;
-        show("fade");
-      }, is === kind);
-      el.className = "choice";
-      return el;
-    }));
-  }
-
   function party() {
     if (calm.matches) return;
     const bits = Array.from({ length: 26 }, (_, i) => {
@@ -317,37 +269,6 @@
     setTimeout(() => bits.forEach((bit) => bit.remove()), 2600);
   }
 
-  /* ---------- Going on by itself ---------- */
-
-  // Knocks at the computer. It answers only once Tailscale is on and lets this
-  // phone in, and then the invitation itself can open.
-  let busy = false, through = false;
-  async function knock() {
-    if (busy || through || document.hidden) return;
-    busy = true;
-    const cut = new AbortController(), late = setTimeout(() => cut.abort(), 4000);
-    try {
-      await fetch(`https://${host}/icon-192.png`, { mode: "no-cors", cache: "no-store", credentials: "omit", signal: cut.signal });
-      through = true;
-      stop();
-      const yes = $("yes");
-      yes.querySelector("p").textContent = L("Connected! Opening the last step…", "¡Conectado! Abriendo el último paso…");
-      yes.hidden = false;
-      setTimeout(() => location.replace(join), 1100);
-    } catch {
-      // Not yet.
-    } finally {
-      clearTimeout(late);
-      busy = false;
-    }
-  }
-  if (personal && !inside) {
-    void knock();
-    setInterval(knock, 2500);
-    document.addEventListener("visibilitychange", knock);
-    // Back from there with the Back button: not stuck behind the message.
-    addEventListener("pageshow", (e) => { if (e.persisted) { through = false; $("yes").hidden = true; } });
-  }
   addEventListener("hashchange", () => location.reload());
 
   build();
@@ -356,4 +277,17 @@
   if (was >= 0 && chapters[was].scenes[at]) [chapter, scene] = [was, Number(at)];
   words();
   show("");
+
+  return {
+    L: (en, spanish) => L(en, spanish),
+    stop,
+    sheet,
+    /** Draws the steps anew after something about the visitor changed. */
+    rebuild() {
+      build();
+      scene = 0;
+      show("fade");
+    },
+    say: (text) => { $("state").textContent = text; },
+  };
 }

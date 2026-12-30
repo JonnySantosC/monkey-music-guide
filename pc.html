@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0d0f22">
+<title>Monkey Music on your computer</title>
+<link rel="icon" href="icon.png">
+<link rel="stylesheet" href="guide.css?2">
+</head>
+<body class="pc">
+<header>
+  <img src="icon.png" alt="" width="38" height="38">
+  <strong id="brand"></strong>
+  <button type="button" id="help-open" class="chip"></button>
+  <button type="button" id="language" class="chip"></button>
+</header>
+<nav id="chapters"></nav>
+<p id="notice" hidden></p>
+<main>
+  <div class="words">
+    <div class="caption" aria-live="polite"><h1 id="title"></h1><p id="note"></p></div>
+    <ol id="steps"></ol>
+  </div>
+  <div class="stage">
+    <div id="phone">
+      <div id="screen"></div>
+      <button type="button" id="spot"><span class="ring"></span></button>
+      <span id="finger" aria-hidden="true"></span>
+    </div>
+    <div id="dots" aria-hidden="true"></div>
+  </div>
+</main>
+<footer>
+  <a id="act" class="go" rel="noopener"></a>
+  <p id="state" role="status" hidden></p>
+  <div class="row">
+    <button type="button" id="back"></button>
+    <button type="button" id="watch"></button>
+    <button type="button" id="next"></button>
+  </div>
+</footer>
+<dialog id="help"><h2></h2><div></div><button type="button" class="go"></button></dialog>
+<noscript>This guide needs JavaScript. / Esta guía necesita JavaScript.</noscript>
+<script src="draw.js?2"></script>
+<script src="guide.js?2"></script>
+<script src="pc.js?2"></script>
+</body>
+</html>

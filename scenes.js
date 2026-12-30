@@ -2,16 +2,6 @@
 // A scene has the words, the drawing (300 x 390) and the spot to tap.
 "use strict";
 
-const INK = "#111114";
-const BLUE = "#0a7aff";
-const GREY = "#e6e7ed";
-
-const esc = (text) => String(text).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-const box = (x, y, w, h, r, fill, more = "") => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}" ${more}/>`;
-const say = (x, y, text, { size = 14, fill = INK, weight = 400, at = "middle" } = {}) =>
-  `<text x="${x}" y="${y}" font-size="${size}" fill="${fill}" font-weight="${weight}" text-anchor="${at}">${esc(text)}</text>`;
-const stroke = (d, color = INK, width = 1.9) => `<path d="${d}" fill="none" stroke="${color}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round"/>`;
-
 const clock = (color) => say(44, 27, "9:41", { size: 14, weight: 600, fill: color }) + box(112, 12, 76, 22, 11, "#000") + box(238, 16, 22, 11, 3, "none", `stroke="${color}" stroke-opacity=".5"`) + box(240, 18, 15, 7, 1.5, color) + stroke("M215 24a8 8 0 0 1 12 0M218.5 27a4 4 0 0 1 5 0", color, 1.8);
 const handle = (color = INK) => box(100, 378, 100, 4, 2, color);
 
@@ -20,11 +10,6 @@ const plusIcon = (x, y) => box(x - 8, y - 8, 16, 16, 4, "none", `stroke="${INK}"
 const plain = (x, y) => box(x - 7, y - 7, 14, 14, 3.5, "none", 'stroke="#9a9ca6" stroke-width="1.6"');
 const threeDots = (x, y) => [-6, 0, 6].map((d) => `<circle cx="${x + d}" cy="${y}" r="2.1" fill="${INK}"/>`).join("");
 const threeLines = (x, y) => stroke(`M${x - 7} ${y - 4.5}h14M${x - 7} ${y}h14M${x - 7} ${y + 4.5}h14`, INK, 2);
-const monkey = (x, y, size) => `<image href="icon.png" x="${x}" y="${y}" width="${size}" height="${size}" clip-path="inset(0 round ${size / 4.5}px)"/>`;
-const tailscale = (x, y, size) =>
-  box(x, y, size, size, size / 4.5, "#1f1e1e") +
-  [0, 1, 2].flatMap((i) => [0, 1, 2].map((j) => `<circle cx="${x + size * (0.27 + i * 0.23)}" cy="${y + size * (0.27 + j * 0.23)}" r="${size * 0.075}" fill="${j === 1 || (i === 1 && j === 2) ? "#fff" : "#777"}"/>`)).join("");
-const grey = (x, y, w, h = 9) => box(x, y, w, h, h / 2, "#d3d5de");
 const wide = (y, text, fill = "#1f1e1e", color = "#fff") => box(30, y, 240, 46, 13, fill) + say(150, y + 29, text, { size: 16, weight: 600, fill: color });
 
 const white = () => box(0, 0, 300, 390, 0, "#fff") + clock(INK) + handle();
@@ -133,5 +118,3 @@ function chaptersFor({ es, kind, mine, shared }) {
   };
   return shared && !mine ? [tail, accept, add] : [tail, add];
 }
-
-if (typeof module !== "undefined") module.exports = { chaptersFor };
