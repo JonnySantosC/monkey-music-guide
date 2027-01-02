@@ -19,13 +19,16 @@ const wallpaper = () => '<defs><linearGradient id="wall" x1="0" y1="0" x2="1" y2
 /* ---------- The words on an iPhone in each language ---------- */
 
 const PHONE = {
-  en: { get: "Get", open: "Open", share: "Share", add: "Add to Home Screen", addButton: "Add", cancel: "Cancel", more: "View More", copy: "Copy", bookmark: "Add Bookmark", allow: "Allow", deny: "Don’t Allow", vpn: ["“Tailscale” Would Like to", "Add VPN Configurations"], notify: ["“Tailscale” Would Like to", "Send You Notifications"], web: "Open as Web App", icons: ["Mail", "Photos", "Maps", "Clock", "Notes", "Camera", "News"] },
-  es: { get: "Obtener", open: "Abrir", share: "Compartir", add: "Agregar a Inicio", addButton: "Agregar", cancel: "Cancelar", more: "Ver más", copy: "Copiar", bookmark: "Agregar marcador", allow: "Permitir", deny: "No permitir", vpn: ["“Tailscale” quiere agregar", "configuraciones VPN"], notify: ["“Tailscale” quiere enviarte", "notificaciones"], web: "Abrir como app web", icons: ["Mail", "Fotos", "Mapas", "Reloj", "Notas", "Cámara", "News"] },
+  en: { get: "Get", open: "Open", share: "Share", add: "Add to Home Screen", addButton: "Add", cancel: "Cancel", more: "View More", more2: "Show More", edit: "Edit Actions", copy: "Copy", bookmark: "Add Bookmark", allow: "Allow", deny: "Don’t Allow", vpn: ["“Tailscale” Would Like to", "Add VPN Configurations"], notify: ["“Tailscale” Would Like to", "Send You Notifications"], web: "Open as Web App", icons: ["Mail", "Photos", "Maps", "Clock", "Notes", "Camera", "News"] },
+  es: { get: "Obtener", open: "Abrir", share: "Compartir", add: "Agregar a Inicio", addButton: "Agregar", cancel: "Cancelar", more: "Ver más", more2: "Mostrar más", edit: "Editar acciones", copy: "Copiar", bookmark: "Agregar marcador", allow: "Permitir", deny: "No permitir", vpn: ["“Tailscale” quiere agregar", "configuraciones VPN"], notify: ["“Tailscale” quiere enviarte", "notificaciones"], web: "Abrir como app web", icons: ["Mail", "Fotos", "Mapas", "Reloj", "Notas", "Cámara", "News"] },
 };
 
 const dialog = (w, [one, two]) =>
   box(26, 128, 248, 168, 28, "#fff") + say(150, 168, one, { size: 15.5, weight: 700 }) + say(150, 189, two, { size: 15.5, weight: 700 }) + grey(66, 204, 168, 7) + grey(92, 216, 116, 7) +
   box(40, 240, 106, 42, 21, GREY) + say(93, 266, w.deny, { size: 13.5 }) + box(154, 240, 106, 42, 21, GREY) + say(207, 266, w.allow, { size: 14.5, weight: 700 });
+
+const ACCOUNTS = [30, 176, 240, 158, 13];
+const accounts = () => white() + tailscale(122, 62, 56) + say(150, 152, "Log in", { size: 22, weight: 700 }) + wide(176, "Sign in with Google", GREY, INK) + wide(232, "Sign in with Microsoft", GREY, INK) + wide(288, "Sign in with Apple", INK);
 
 const welcome = () => white() + tailscale(114, 92, 72) + say(150, 200, "Tailscale", { size: 24, weight: 700 }) + grey(70, 218, 160) + grey(95, 234, 110);
 
@@ -77,8 +80,8 @@ function chaptersFor({ es, kind, mine, shared }) {
       { title: L(`If it asks about notifications, tap ${b(w.allow)}`, `Si pregunta por notificaciones, toca ${b(w.allow)}`), note: L("They only tell you when you need to sign in again.", "Solo te avisan cuando hay que volver a iniciar sesión."), draw: welcome() + dim() + dialog(w, w.notify), spot: [154, 240, 106, 42, 21], enter: "fade" },
       {
         title: L(`Tap ${b("Log in")} and pick your account`, `Toca ${b("Log in")} y elige tu cuenta`),
-        note: mine ? L("Use <b>the same account as your computer</b>.", "Usa <b>la misma cuenta que tu computadora</b>.") : L("Use your own Apple or Google account.", "Usa tu propia cuenta de Apple o Google."),
-        draw: white() + tailscale(122, 74, 56) + say(150, 164, "Log in", { size: 22, weight: 700 }) + wide(192, "Sign in with Apple", INK) + wide(248, "Sign in with Google", GREY, INK) + grey(90, 314, 120), spot: [30, 192, 240, 102, 13], enter: "left",
+        note: mine ? L("Use <b>the same account as your computer</b>. If it then shows <b>Connect</b>, tap it.", "Usa <b>la misma cuenta que tu computadora</b>. Si luego aparece <b>Connect</b>, tócalo.") : L("Use your own account. If it asks what for, choose personal use. If it then shows <b>Connect</b>, tap it.", "Usa tu propia cuenta. Si pregunta para qué, elige uso personal. Si luego aparece <b>Connect</b>, tócalo."),
+        draw: accounts(), spot: ACCOUNTS, enter: "left",
       },
       { title: L("The switch at the top must be on", "El interruptor de arriba debe estar encendido"), note: L("Leave it on, so that the music can always reach you.", "Déjalo encendido, para que la música siempre te llegue."), draw: white() + box(16, 56, 268, 62, 18, "#eef0f5") + say(34, 84, "Tailscale", { size: 17, weight: 700, at: "start" }) + say(34, 103, "Connected", { size: 13, at: "start", fill: "#1f9d55" }) + box(214, 71, 56, 32, 16, "#34c759") + '<circle cx="254" cy="87" r="14" fill="#fff"/>' + [142, 200, 258].map((y) => box(16, y, 268, 48, 14, "#f6f7fa") + `<circle cx="38" cy="${y + 24}" r="5" fill="#34c759"/>` + grey(54, y + 19, 120)).join(""), spot: [214, 71, 56, 32, 16], enter: "left" },
     ],
@@ -89,7 +92,7 @@ function chaptersFor({ es, kind, mine, shared }) {
     name: L("Accept the invitation", "Acepta la invitación"),
     act: L("Open the Invitation", "Abrir la invitación"),
     scenes: [
-      { title: L("Sign in with <b>the same account</b> as before", "Entra con <b>la misma cuenta</b> de antes"), note: L("The one you picked in Tailscale a moment ago.", "La que elegiste en Tailscale hace un momento."), draw: white() + tailscale(122, 74, 56) + say(150, 164, "Log in", { size: 22, weight: 700 }) + wide(192, "Sign in with Apple", INK) + wide(248, "Sign in with Google", GREY, INK), spot: [30, 192, 240, 102, 13], enter: "zoom" },
+      { title: L("Sign in with <b>the same account</b> as before", "Entra con <b>la misma cuenta</b> de antes"), note: L("The one you picked in Tailscale a moment ago.", "La que elegiste en Tailscale hace un momento."), draw: accounts(), spot: ACCOUNTS, enter: "zoom" },
       { title: L(`Tap ${b("Accept")}`, `Toca ${b("Accept")}`), note: L("Then come back to this page.", "Significa «Aceptar». Después vuelve a esta página."), draw: white() + tailscale(122, 84, 56) + grey(56, 172, 188, 12) + grey(80, 194, 140) + wide(240, "Accept", "#4a5fd0"), spot: [30, 240, 240, 46, 13], enter: "left" },
     ],
   };
@@ -103,14 +106,14 @@ function chaptersFor({ es, kind, mine, shared }) {
   const sheet = safari(kind, es) + dim();
   const add = {
     id: "add",
-    name: L("Add Monkey Music", "Agrega Monkey Music"),
+    name: L("Add the app", "Agrega la app"),
     act: L("Continue", "Continuar"),
     scenes: [
       { title: where, note: `<button type="button" id="other-safari">${L("My Safari looks different", "Mi Safari se ve distinto")}</button>`, draw: safari(kind, es), spot: [...SHARE_SPOT[kind], 20], enter: "zoom" },
       ...(kind === "menu" || kind === "dots"
         ? [{ title: L(`Tap ${b(w.share)}`, `Toca ${b(w.share)}`), draw: sheet + box(12, 120, 276, 262, 28, "#fff") + shareIcon(46, 157, INK) + say(72, 162, w.share, { size: 16.5, at: "start" }) + [204, 250, 296, 338].map((y, i) => box(38, y - 9, 17, 17, 5, "#d3d5de") + grey(72, y - 6, [120, 90, 150, 110][i], 11)).join(""), spot: [24, 134, 252, 44, 14], enter: "up" }]
         : []),
-      { title: L(`Tap ${b(w.add)}`, `Toca ${b(w.add)}`), note: L(`Not there? Scroll down a little, or tap ${b(w.more)}.`, `¿No aparece? Baja un poco, o toca ${b(w.more)}.`), draw: sheet + box(0, 96, 300, 294, 28, "#eceef3") + monkey(18, 114, 42) + say(72, 140, "Monkey Music", { size: 16, weight: 600, at: "start" }) + sheetRow(178, w.copy, plain) + sheetRow(228, w.bookmark, plain) + sheetRow(278, w.add, plusIcon) + sheetRow(328, w.more, plain), spot: [16, 278, 268, 44, 13], enter: "up" },
+      { title: L(`Tap ${b(w.add)}`, `Toca ${b(w.add)}`), note: L(`Not there? Scroll down, or tap ${b(w.more)} or ${b(w.more2)}.`, `¿No aparece? Baja un poco, o toca ${b(w.more)} o ${b(w.more2)}.`), draw: sheet + box(0, 96, 300, 294, 28, "#eceef3") + monkey(18, 114, 42) + say(72, 140, "Monkey Music", { size: 16, weight: 600, at: "start" }) + sheetRow(178, w.copy, plain) + sheetRow(228, w.bookmark, plain) + sheetRow(278, w.add, plusIcon) + sheetRow(328, w.more, plain), spot: [16, 278, 268, 44, 13], enter: "up" },
       { title: L(`Tap ${b(w.addButton)}, at the top right`, `Toca ${b(w.addButton)}, arriba a la derecha`), note: L(`If you see ${b(w.web)}, leave it on.`, `Si ves ${b(w.web)}, déjalo encendido.`), draw: sheet + box(0, 60, 300, 330, 28, "#eceef3") + say(22, 98, w.cancel, { size: 15.5, at: "start", fill: BLUE }) + box(206, 76, 78, 34, 17, BLUE) + say(245, 98, w.addButton, { size: 15, weight: 700, fill: "#fff" }) + box(16, 134, 268, 78, 18, "#fff") + monkey(30, 147, 52) + say(98, 179, "Monkey Music", { size: 17, at: "start" }) + box(16, 228, 268, 50, 16, "#fff") + say(32, 258, w.web, { size: 15, at: "start" }) + box(224, 239, 48, 28, 14, "#34c759") + '<circle cx="258" cy="253" r="12" fill="#fff"/>', spot: [206, 76, 78, 34, 17], enter: "left" },
       { title: L("Open <b>Monkey Music</b> from its icon", "Abre <b>Monkey Music</b> desde su ícono"), note: L("Always from the icon, not from Safari. No codes, no passwords.", "Siempre desde el ícono, no desde Safari. Sin códigos ni contraseñas."), draw: home(w, true), spot: [88, 148, 56, 56, 13], finger: [0.86, 0.3], enter: "zoom" },
       { title: L("Done! Press play 🎵", "¡Listo! A escuchar 🎵"), note: L("It works away from home too, as long as Tailscale is on.", "También funciona fuera de casa, si Tailscale está encendido."), draw: box(0, 0, 300, 390, 0, "#0d0f22") + clock("#fff") + monkey(65, 66, 170) + say(150, 272, "Monkey Music", { size: 22, weight: 700, fill: "#fff" }) + box(40, 292, 220, 5, 2.5, "#3a3f70") + box(40, 292, 90, 5, 2.5, "#ffb03a") + '<circle cx="150" cy="336" r="26" fill="#fff"/><path d="M143 325v22l18-11z" fill="#0d0f22"/>' + stroke("M88 327v18M106 327l-14 9 14 9z", "#fff", 2.4) + stroke("M212 327v18M194 327l14 9-14 9z", "#fff", 2.4), enter: "zoom", end: true },

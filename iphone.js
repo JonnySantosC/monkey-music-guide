@@ -39,7 +39,7 @@
       }
       if (personal) return null;
       const computer = Object.assign(document.createElement("a"), { href: "pc", textContent: L("Set up your own computer", "Prepara tu propia computadora") });
-      return [L("This is the practice version. To install for real, open the link you were sent.", "Esta es la versión de práctica. Para instalar de verdad, abre el enlace que te enviaron."), computer];
+      return [L("This is only practice. To install for real, open the link you were sent.", "Esto es solo práctica. Para instalar de verdad, abre el enlace que te enviaron."), computer];
     },
     press(id) {
       if (id !== "add" || asked) return false;
@@ -58,7 +58,7 @@
     help: (L) => [
       [L("The page keeps waiting", "La página se queda esperando"), L("Open Tailscale and check that the switch at the top is on. Another VPN turns Tailscale off: only one can be on at a time.", "Abre Tailscale y revisa que el interruptor de arriba esté encendido. Otra VPN apaga Tailscale: solo puede haber una encendida.")],
       [L("Tailscale is on, but it still waits", "Tailscale está encendido, pero sigue esperando"), L("Accept the invitation with the same account you use in Tailscale. If you used another one, open the invitation again and switch accounts. The computer with the music must be on too.", "Acepta la invitación con la misma cuenta que usas en Tailscale. Si usaste otra, abre de nuevo la invitación y cambia de cuenta. La computadora con la música también debe estar encendida.")],
-      [L("I do not see Add to Home Screen", "No veo Agregar a Inicio"), L("Use Safari. In the Share list, scroll down or tap View More.", "Usa Safari. En la lista de Compartir, baja o toca Ver más.")],
+      [L("I do not see Add to Home Screen", "No veo Agregar a Inicio"), L("Use Safari. In the Share list, scroll down, or tap View More or Show More. Still not there? At the very bottom tap Edit Actions and add it.", "Usa Safari. En la lista de Compartir, baja, o toca Ver más o Mostrar más. ¿Aún no aparece? Hasta abajo, toca Editar acciones y agrégalo.")],
       [L("The link no longer works", "El enlace ya no funciona"), L("Invitations run out, and each one is for one phone. Ask for a new one.", "Las invitaciones vencen, y cada una es para un solo teléfono. Pide otra.")],
       [L("The icon opens, but nothing loads", "El ícono abre, pero no carga nada"), L("Tailscale is off. Turn it on and open the icon again. Downloaded songs play without it.", "Tailscale está apagado. Enciéndelo y abre el ícono otra vez. Las canciones descargadas suenan sin él.")],
       [L("Is it private?", "¿Es privado?"), L("Yes. Your phone talks straight to the computer with the music, and only people who were invited can reach it. This page keeps nothing about you.", "Sí. Tu teléfono habla directamente con la computadora de la música, y solo llegan los invitados. Esta página no guarda nada sobre ti.")],

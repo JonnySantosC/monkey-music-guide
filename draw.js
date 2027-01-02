@@ -7,8 +7,9 @@ const GREY = "#e6e7ed";
 
 const esc = (text) => String(text).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const box = (x, y, w, h, r, fill, more = "") => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}" ${more}/>`;
-const say = (x, y, text, { size = 14, fill = INK, weight = 400, at = "middle" } = {}) =>
-  `<text x="${x}" y="${y}" font-size="${size}" fill="${fill}" font-weight="${weight}" text-anchor="${at}">${esc(text)}</text>`;
+/** `fit`: squeezed to this width, for a word that would not fit in every font. */
+const say = (x, y, text, { size = 14, fill = INK, weight = 400, at = "middle", fit = 0 } = {}) =>
+  `<text x="${x}" y="${y}" font-size="${size}" fill="${fill}" font-weight="${weight}" text-anchor="${at}"${fit ? ` textLength="${fit}" lengthAdjust="spacingAndGlyphs"` : ""}>${esc(text)}</text>`;
 const stroke = (d, color = INK, width = 1.9) => `<path d="${d}" fill="none" stroke="${color}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round"/>`;
 
 const monkey = (x, y, size) => `<image href="icon.png" x="${x}" y="${y}" width="${size}" height="${size}" clip-path="inset(0 round ${size / 4.5}px)"/>`;

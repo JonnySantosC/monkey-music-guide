@@ -60,7 +60,7 @@ function startGuide(guide) {
     $("back").textContent = L("Back", "Atrás");
     const notice = guide.notice(L);
     $("notice").hidden = !notice;
-    $("notice").replaceChildren(...(notice || []));
+    $("notice").replaceChildren(...(notice ? [notice[0], " ", notice[1]] : []));
   }
 
   function show(enter = "fade") {
